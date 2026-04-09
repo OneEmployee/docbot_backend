@@ -1,0 +1,26 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+venv/
+.venv/
+env/
+.env
+__pycache__/
+*.py[cod]
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# Project specific
+outputs/
+temp/
+*.pdf
+
+# IDE and System
+.DS_Store
+.vscode/
+.idea/
+.npm-cache/
