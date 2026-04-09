@@ -8,8 +8,17 @@ const fs = require('fs');
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-app.use(cors());
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'x-api-key']
+}));
 app.use(express.json());
+
+// ─── HEALTH CHECKS ────────────────────────────────────────────────────────
+app.get('/', (req, res) => res.send("🚀 DocBot Backend is Active and Healthy!"));
+app.get('/health', (req, res) => res.json({ status: "up", timestamp: new Date() }));
+
 
 // ─── CONSTANTS & DIRECTORIES ────────────────────────────────────────────────
 const LOCAL_VENV = path.join(__dirname, 'venv', 'bin', 'python3');
