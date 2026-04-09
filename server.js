@@ -4,6 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const { spawn } = require('child_process');
 const fs = require('fs');
+const multer = require('multer');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -25,12 +26,15 @@ const LOCAL_VENV = path.join(__dirname, 'venv', 'bin', 'python3');
 const VENV_PYTHON = fs.existsSync(LOCAL_VENV) ? LOCAL_VENV : (process.env.PYTHON_PATH || 'python3');
 const OUTPUTS_DIR = path.join(__dirname, 'outputs');
 const TEMP_DIR = path.join(__dirname, 'temp');
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
 
 if (!fs.existsSync(OUTPUTS_DIR)) fs.mkdirSync(OUTPUTS_DIR, { recursive: true });
 if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR, { recursive: true });
+if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
-// Serve PDFs WITHOUT auth (allow public downloads)
+// Serve PDFs and Uploads WITHOUT auth (allow public downloads/access)
 app.use('/outputs', express.static(OUTPUTS_DIR));
+app.use('/uploads', express.static(UPLOADS_DIR));
 
 // ─── AUTH MIDDLEWARE (after static file serving) ────────────────────────────
 const X_API_KEY = process.env.X_API_KEY || 'docbot-secure-key-2025';
@@ -77,6 +81,20 @@ Return ONLY a valid JSON object with these keys:
 - lifestyle: array of 3 lifestyle/diet tips
 - doctorNote: concise sentence to discuss with a clinician
 `;
+// ─── FILE UPLOAD SETUP ─────────────────────────────────────────────────────
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname.replace(/\s/g, '_'))
+});
+const upload = multer({ storage });
+
+app.post('/api/upload-profile', upload.single('profilePic'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
+  const protocol = req.headers['x-forwarded-proto'] || req.protocol;
+  const host = req.headers.host;
+  const url = `${protocol}://${host}/uploads/${req.file.filename}`;
+  res.json({ url });
+});
 
 // ─── API ENDPOINT ──────────────────────────────────────────────────────────
 
