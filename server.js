@@ -12,7 +12,8 @@ app.use(cors());
 app.use(express.json());
 
 // ─── CONSTANTS & DIRECTORIES ────────────────────────────────────────────────
-const VENV_PYTHON = path.join(__dirname, 'venv', 'bin', 'python3');
+const LOCAL_VENV = path.join(__dirname, 'venv', 'bin', 'python3');
+const VENV_PYTHON = fs.existsSync(LOCAL_VENV) ? LOCAL_VENV : (process.env.PYTHON_PATH || 'python3');
 const OUTPUTS_DIR = path.join(__dirname, 'outputs');
 const TEMP_DIR = path.join(__dirname, 'temp');
 
